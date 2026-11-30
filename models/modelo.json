@@ -1,0 +1,98 @@
+{
+  "versao": "hgb-v1",
+  "modelo": "mjeb-hgb",
+  "algoritmo": "HistGradientBoostingClassifier",
+  "metrica": "f1_macro",
+  "cv": 0.5421,
+  "cv_desvio": 0.0019,
+  "teste": {
+    "f1_macro": 0.5554,
+    "acuracia": 0.7423,
+    "precisao_alta": 0.4786,
+    "recall_alta": 0.4384
+  },
+  "classes": [
+    "alta",
+    "baixa",
+    "media"
+  ],
+  "entradas": {
+    "Price": {
+      "tipo": "numerica",
+      "min": 0.0,
+      "max": 199.99
+    },
+    "Achievements": {
+      "tipo": "numerica",
+      "min": 0,
+      "max": 500
+    },
+    "Supported languages": {
+      "tipo": "numerica",
+      "min": 1,
+      "max": 103
+    },
+    "Release date": {
+      "tipo": "nominal (mes)",
+      "min": 1,
+      "max": 12
+    },
+    "Required age": {
+      "tipo": "ordinal",
+      "categorias": [
+        "Livre",
+        "10+",
+        "13+",
+        "16+",
+        "18+"
+      ]
+    },
+    "Windows": {
+      "tipo": "binaria",
+      "opcoes": [
+        "True",
+        "False"
+      ]
+    },
+    "Mac": {
+      "tipo": "binaria",
+      "opcoes": [
+        "True",
+        "False"
+      ]
+    },
+    "Linux": {
+      "tipo": "binaria",
+      "opcoes": [
+        "True",
+        "False"
+      ]
+    },
+    "Categories": {
+      "tipo": "nominal",
+      "exemplo": "Single-player"
+    },
+    "Genres": {
+      "tipo": "nominal",
+      "exemplo": "Action"
+    },
+    "Tags": {
+      "tipo": "nominal",
+      "exemplo": "Indie"
+    }
+  },
+  "exemplo_entrada": {
+    "Release date": 10,
+    "Required age": "Livre",
+    "Price": 14.99,
+    "Supported languages": 5,
+    "Windows": "True",
+    "Mac": "False",
+    "Linux": "False",
+    "Achievements": 30,
+    "Categories": "Single-player",
+    "Genres": "Action",
+    "Tags": "Indie"
+  },
+  "sklearn": "1.9.1"
+}

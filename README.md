@@ -1,6 +1,6 @@
 # Meu Jogo É Baum?
 
-**Integrantes:** Kenzo Senna, Hudson Batista Brandão, Matheus Felipe
+**Integrantes:** Kenzo Senna, Hudson Batista Brandão, Matheus Felipe, Inácio Ribeiro Azevedo
 
 ## 1. Problema
 
@@ -92,7 +92,7 @@ No teste de sanidade com validação cruzada (`cv=5`), o `Pipeline` com `ColumnT
 
 ## 6. Modelo e avaliação (Entrega 3)
 
-Toda a modelagem está no notebook `notebooks/02_modelo.ipynb`, que usa a mesma base, a mesma `limpar(df)`, a mesma divisão (80.233 jogos no treino e 20.059 no teste) e o mesmo `ColumnTransformer` da Entrega 2. As comparações foram feitas por validação cruzada de 5 dobras no treino. O teste foi aberto uma única vez, depois de o modelo estar escolhido.
+Toda a modelagem está no notebook `notebooks/02_modelo.ipynb`, que usa a mesma base, a mesma `limpar(df)` (centralizada em `src/limpeza.py`), a mesma divisão (80.233 jogos no treino e 20.059 no teste) e o mesmo `ColumnTransformer` da Entrega 2. As comparações foram feitas por validação cruzada de 5 dobras no treino. O teste foi aberto uma única vez, depois de o modelo estar escolhido.
 
 ### Comparação dos algoritmos (validação cruzada no treino)
 
@@ -111,13 +111,24 @@ Toda a modelagem está no notebook `notebooks/02_modelo.ipynb`, que usa a mesma 
 
 No peso moderado, um jogo `media` vale 2 e um jogo `alta` vale 3 durante o treino. O Dummy foi medido de novo nessa divisão e deu o mesmo F1-macro da Entrega 1.
 
+### Leitura de overfitting (Treino × Validação com pesos 1-2-3)
+
+| Modelo | Treino | Validação | Desvio | Leitura |
+|---|---|---|---|---|
+| **HistGradientBoosting** | **0.5998** | **0.5421** | **± 0.0019** | **melhor média e menor desvio (escolhido)** |
+| RandomForest | 0.6442 | 0.5344 | ± 0.0044 | boa média, mas diferença maior entre treino e validação |
+| LogisticRegression | 0.5064 | 0.5009 | ± 0.0052 | sem overfitting; limitada a fronteiras lineares |
+| DecisionTree (`max_depth=6`) | 0.4972 | 0.4900 | ± 0.0036 | `max_depth=6` controla o overfitting |
+| DecisionTree (sem `max_depth`) | 0.9651 | 0.4663 | ± 0.0059 | decorou o treino: overfitting claro |
+| Dummy (`most_frequent`) | 0.2847 | 0.2847 | ± 0.0000 | a régua mínima |
+
 ### Decisões
 
 | Pergunta | Achado | Decisão |
 |---|---|---|
 | Qual peso para as classes? | sem peso, o modelo quase não prevê `media` e `alta`; com `balanced`, a precisão da `alta` cai para 0.20 a 0.25 | peso moderado (1-2-3), que dá o melhor F1-macro nos três algoritmos |
-| Qual algoritmo? | HistGradientBoosting 0.5421, RandomForest 0.5344, LogisticRegression 0.5010 | `HistGradientBoostingClassifier` |
-| Vale ajustar os hiperparâmetros? | em uma grade de 9 combinações, a melhor ganha do padrão por 0.0005, menos que o desvio entre dobras (0.0019) | manter o padrão do scikit-learn |
+| Qual algoritmo? | HistGradientBoosting 0.5421 (± 0.0019), RandomForest 0.5344, LogisticRegression 0.5010, DecisionTree 0.4900 | `HistGradientBoostingClassifier` |
+| Vale ajustar os hiperparâmetros? | em uma grade de 9 combinações (`GridSearchCV` no treino), a melhor ganha do padrão por 0.0005, menos que o desvio entre dobras (0.0019) | manter o padrão do scikit-learn |
 
 ### Resultado no teste
 
@@ -134,7 +145,7 @@ O modelo quase dobra o F1-macro do baseline. A acurácia fica igual à do Dummy,
 | `media` | 0.4001 | 0.3206 | 0.3560 | 4.039 |
 | `alta` | 0.4786 | 0.4384 | 0.4576 | 1.072 |
 
-### Análise de erros
+### Análise de erros e teste do "bom demais"
 
 Matriz de confusão no teste:
 
@@ -148,10 +159,12 @@ Matriz de confusão no teste:
 - **Erros graves, entre `baixa` e `alta`:** 484 jogos, 2,4% do teste.
 - **Previsões de `alta`:** de 982, 470 estavam certas, 306 eram `media` e 206 eram `baixa`.
 - **Confiança:** a taxa de acerto sobe com a probabilidade devolvida pelo modelo: 46,4% quando ela é de até 50% e 86,1% quando fica entre 70% e 80%. A aplicação vai avisar quando a confiança for de até 50%.
-- **Colunas que mais pesam:** `Tags`, `Supported languages` e `Achievements`.
+- **Colunas que mais pesam (importância por permutação):** `Tags` (queda de 0,094 no F1-macro), `Supported languages` (0,072) e `Achievements` (0,047). Nenhuma coluna sozinha carrega toda a previsão.
+- **Teste do "bom demais" (árvore rasa `max_depth=3`):** fica em F1-macro = 0.4149 na validação (contra 0.5421 do modelo final), confirmando que o alvo não é uma regra trivial de uma coluna nem fruto de vazamento.
 
-### Limitações encontradas
+### Para quem não usar e limitações encontradas
 
+- **Para quem não usar:** (1) jogos AAA de grandes estúdios (preço acima de US\$ 60–200), cujo alcance depende de orçamento de marketing e franquias já conhecidas; (2) jogos gratuitos (*Free-to-Play*) baseados em microtransações, onde quantidade de donos não reflete sucesso comercial; e (3) consultas sem tags definidas ou de jogos antigos já lançados.
 - **Jogos sem tag.** 16,9% dos jogos do teste não têm tag, e 99,9% deles são `baixa`. As tags são votadas pelos jogadores depois do lançamento, então a falta de tag é consequência da baixa popularidade. No formulário sempre haverá uma tag. Considerando só os jogos com tag, o F1-macro no teste é 0.5417 (Dummy: 0.2730) e a acurácia é 0.6899. Próximo passo: tirar do treino os jogos sem tag.
 - **Filtro de lançamentos recentes.** O corte está em 01/12/2025, mas a coleta vai até março de 2026. Os jogos de 2025 entram no treino e 91,8% deles são `baixa`, em parte por serem recentes. Próximo passo: cortar a partir de março de 2025 e refazer a EDA e a modelagem.
 - **Tempo de mercado.** O alvo é o total acumulado de donos, e o formulário não tem o ano de lançamento. O modelo subestima jogos antigos: entre os lançados até 2016, 35,9% são `baixa`, mas o modelo prevê `baixa` para 62,6%.
@@ -162,7 +175,9 @@ Matriz de confusão no teste:
 | Arquivo | Conteúdo |
 |---|---|
 | `models/pipeline.joblib` | `Pipeline` completo (pré-processador + modelo) |
-| `models/modelo_info.json` | nome e versão do modelo, colunas de entrada, exemplo de entrada, métricas e versões das bibliotecas |
+| `models/modelo.json` | versão, métricas de CV e teste, classes, limites/opções das entradas e versão do scikit-learn |
+| `models/modelo_info.json` | metadados detalhados do modelo e exemplo de entrada |
+| `src/limpeza.py` | função `limpar(df)` usada no treino e pela API na Entrega 4 |
 
 O pipeline espera as 11 colunas no formato que a `limpar(df)` produz e precisa ser carregado com `scikit-learn==1.9.1`, versão fixada no `requirements.txt`.
 
