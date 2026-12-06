@@ -18,7 +18,7 @@ PIPELINE = joblib.load(BASE_DIR / 'models' / 'pipeline.joblib')
 META = json.loads((BASE_DIR / 'models' / 'modelo.json').read_text(encoding='utf-8'))
 
 AVISO = (
-    'Estimativa estatística para apoio à decisão, baseada em jogos da Steam até dez/2025. '
+    'Estimativa estatística para apoio à decisão, baseada em jogos lançados na Steam até nov/2025. '
     'Não garante sucesso comercial nem se aplica a jogos AAA ou Free-to-Play baseados em microtransações.'
 )
 
@@ -31,12 +31,13 @@ GenerosLiteral = Literal[
     'Violent', 'Web Publishing',
 ]
 
+# só as categorias que o pipeline viu no treino (OneHotEncoder.categories_)
 CategoriasLiteral = Literal[
     'Adjustable Text Size', 'Camera Comfort', 'Captions available', 'Color Alternatives',
-    'Family Sharing', 'Full controller support', 'HDR available', 'In-App Purchases',
+    'Family Sharing', 'Full controller support', 'In-App Purchases',
     'Includes Source SDK', 'Includes level editor', 'Keyboard Only Option', 'MMO',
     'Mouse Only Option', 'Multi-player', 'Online PvP', 'Partial Controller Support',
-    'PvP', 'Remote Play Together', 'Shared/Split Screen PvP', 'Single-player',
+    'Remote Play Together', 'Single-player',
     'Stats', 'Steam Achievements', 'Steam Cloud', 'Steam Leaderboards',
     'Steam Trading Cards', 'Steam Workshop', 'Tracked Controller Support',
     'VR Only', 'VR Support', 'VR Supported',
@@ -76,7 +77,8 @@ class Entrada(BaseModel):
     achievements: Optional[int] = Field(None, alias='Achievements', ge=0, le=500)
     categories: CategoriasLiteral = Field(..., alias='Categories')
     genres: GenerosLiteral = Field(..., alias='Genres')
-    tags: Optional[TagsLiteral] = Field(None, alias='Tags')
+    # obrigatória: jogos sem tag são quase todos 'baixa' (ver limitações no README)
+    tags: TagsLiteral = Field(..., alias='Tags')
 
 
 class Saida(BaseModel):
