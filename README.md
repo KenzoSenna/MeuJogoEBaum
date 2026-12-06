@@ -181,11 +181,31 @@ Matriz de confusão no teste:
 
 O pipeline espera as 11 colunas no formato que a `limpar(df)` produz e precisa ser carregado com `scikit-learn==1.9.1`, versão fixada no `requirements.txt`.
 
-## 7. Como reproduzir
+### Uso responsável (Entrega 4)
+
+- **Aviso visível:** toda resposta da API e da interface exibe o aviso de que a previsão é um apoio à decisão, não uma garantia de vendas.
+- **Sem guardar dados:** a API não grava nem registra o que o usuário preenche no formulário.
+- **Colunas sensíveis:** o modelo não utiliza dados pessoais, demográficos ou sensíveis de pessoas (gênero, renda ou saúde); todas as entradas são metadados públicos de jogos na Steam.
+- **Limites declarados:** não deve ser utilizado para jogos AAA de grandes estúdios, jogos *Free-to-Play* baseados em microtransações ou títulos antigos já lançados.
+- **Dados de origem:** Steam Games Dataset (FronkonGames / Kaggle, licença MIT), coletado via API oficial da Steam e SteamSpy até março de 2026 (com corte de treino até 30/11/2025).
+
+## 7. Como rodar
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook notebooks/02_modelo.ipynb
+uvicorn api.main:app --reload
+streamlit run app/app.py
 ```
 
-O `data/games.csv.gz` já está no repositório. O notebook leva cerca de 10 minutos e regrava os arquivos da pasta `models/`.
+- **Terminal 1 (API):** sobe em `http://localhost:8000` (documentação interativa em `http://localhost:8000/docs`).
+- **Terminal 2 (Interface):** sobe em `http://localhost:8501`.
+
+### Testes automatizados
+
+```bash
+python -m pytest tests -q
+```
+
+### Reproduzir o treino do modelo (Entrega 3)
+
+Se quiser regerar os arquivos em `models/`, execute `jupyter notebook notebooks/02_modelo.ipynb` (cerca de 10 minutos usando `data/games.csv.gz`).
