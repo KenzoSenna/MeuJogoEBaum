@@ -60,8 +60,6 @@ ROTULOS_CATEGORIAS = {
     'Single-player': 'Um jogador (Single-player)',
     'Multi-player': 'Multijogador (Multi-player)',
     'Online PvP': 'PvP Online',
-    'PvP': 'PvP',
-    'Shared/Split Screen PvP': 'PvP Tela Dividida / Local',
     'MMO': 'MMO',
     'Remote Play Together': 'Remote Play Together',
     'Steam Achievements': 'Conquistas Steam',
@@ -85,13 +83,10 @@ ROTULOS_CATEGORIAS = {
     'Camera Comfort': 'Conforto de câmera',
     'Keyboard Only Option': 'Opção somente teclado',
     'Mouse Only Option': 'Opção somente mouse',
-    'Playable without Timed Input': 'Jogável sem tempo limite',
     'Stats': 'Estatísticas',
-    'HDR available': 'HDR disponível',
 }
 
 TAGS_DISPONIVEIS = [
-    None,
     'Indie', 'Action', 'Adventure', 'Casual', 'Strategy', 'RPG', 'Simulation',
     'Early Access', 'Free to Play', 'Horror', 'Puzzle', 'Racing', 'Action Roguelike',
     'Exploration', 'Visual Novel', 'Sports', 'Precision Platformer', 'Sexual Content',
@@ -122,9 +117,39 @@ MENSAGENS = {
     ),
     'baixa': (
         'Alcance estimado: Baixo (menos de 20 mil donos na Steam)',
-        'A maior parte dos jogos na Steam fica nesta faixa. Avalie diferenciais de nicho, idiomas e divulgação.',
+        'A maior parte dos jogos na Steam fica nesta faixa. Isso não é um veredito sobre a qualidade do jogo.',
     ),
 }
+
+# nomes amigáveis para as mensagens de erro 422 (nunca mostrar o nome da coluna)
+CAMPOS = {
+    'Release date': 'Mês previsto de lançamento',
+    'Required age': 'Classificação etária mínima',
+    'Price': 'Preço de lançamento',
+    'Supported languages': 'Quantidade de idiomas',
+    'Windows': 'Plataforma Windows',
+    'Mac': 'Plataforma Mac',
+    'Linux': 'Plataforma Linux',
+    'Achievements': 'Quantidade de conquistas',
+    'Categories': 'Modo / categoria principal',
+    'Genres': 'Gênero principal',
+    'Tags': 'Tag principal',
+}
+
+
+def explicar_erro(erro):
+    campo = CAMPOS.get(str(erro.get('loc', [''])[-1]), 'Um dos campos')
+    tipo = erro.get('type', '')
+    ctx = erro.get('ctx') or {}
+    if tipo == 'missing':
+        return f'{campo}: preencha este campo.'
+    if tipo in ('less_than_equal', 'less_than'):
+        return f'{campo}: o valor máximo permitido é {ctx.get("le", ctx.get("lt"))}.'
+    if tipo in ('greater_than_equal', 'greater_than'):
+        return f'{campo}: o valor mínimo permitido é {ctx.get("ge", ctx.get("gt"))}.'
+    if tipo == 'literal_error':
+        return f'{campo}: escolha uma das opções da lista.'
+    return f'{campo}: valor inválido.'
 
 st.title('Meu Jogo É Baum?')
 st.write(
@@ -143,10 +168,10 @@ with st.form('formulario'):
             format_func=lambda g: ROTULOS_GENEROS.get(g, g),
         )
         tag = st.selectbox(
-            'Tag principal na Steam (opcional)',
+            'Tag principal na Steam',
             TAGS_DISPONIVEIS,
             index=TAGS_DISPONIVEIS.index('Indie'),
-            format_func=lambda t: 'Não informar (sem tag definida)' if t is None else t,
+            help='A tag que melhor descreve o jogo, como aparece na loja da Steam.',
         )
         categoria = st.selectbox(
             'Modo / categoria principal',
@@ -228,8 +253,7 @@ if enviar:
         if resp.status_code == 422:
             st.warning('Alguns campos precisam de ajuste antes de calcular a estimativa:')
             for erro in resp.json().get('detail', []):
-                campo = erro.get('loc', ['campo'])[-1]
-                st.warning(f'- {campo}: {erro.get("msg", "valor inválido")}')
+                st.warning(explicar_erro(erro))
         elif resp.status_code != 200:
             st.error('A API retornou um erro inesperado ao processar a estimativa. Tente novamente.')
         else:
@@ -260,8 +284,10 @@ if enviar:
 with st.expander('Limites do modelo e origem dos dados'):
     st.markdown(
         '- **Origem dos dados:** Steam Games Dataset (FronkonGames / Kaggle, licença MIT), '
-        'com dados coletados da API da Steam e SteamSpy até dezembro de 2025.\n'
+        'com dados coletados da API da Steam e do SteamSpy até março de 2026. O modelo foi treinado '
+        'com jogos lançados até novembro de 2025, de todos os países (a Steam é uma loja global).\n'
         '- **Para quem não usar:** jogos AAA de grandes estúdios (preços muito altos e peso de franquia/marketing), '
         'jogos gratuitos (*Free-to-Play*) focados em microtransações e jogos antigos já lançados.\n'
+        '- **Associação, não causa:** mudar um campo (por exemplo, adicionar idiomas) não garante mais donos.\n'
         '- **Privacidade:** nenhuma informação digitada no formulário é gravada pela API ou pela interface.'
     )

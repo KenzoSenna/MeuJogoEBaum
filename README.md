@@ -187,7 +187,12 @@ O pipeline espera as 11 colunas no formato que a `limpar(df)` produz e precisa s
 - **Sem guardar dados:** a API não grava nem registra o que o usuário preenche no formulário.
 - **Colunas sensíveis:** o modelo não utiliza dados pessoais, demográficos ou sensíveis de pessoas (gênero, renda ou saúde); todas as entradas são metadados públicos de jogos na Steam.
 - **Limites declarados:** não deve ser utilizado para jogos AAA de grandes estúdios, jogos *Free-to-Play* baseados em microtransações ou títulos antigos já lançados.
-- **Dados de origem:** Steam Games Dataset (FronkonGames / Kaggle, licença MIT), coletado via API oficial da Steam e SteamSpy até março de 2026 (com corte de treino até 30/11/2025).
+- **Dados de origem:** Steam Games Dataset (FronkonGames / Kaggle, licença MIT), coletado via API oficial da Steam e SteamSpy até março de 2026 (com corte de treino até 30/11/2025). A Steam é uma loja global, então os jogos são de desenvolvedores de vários países.
+- **Encaminhamento:** não se aplica; o tema não envolve saúde nem dados de pessoas.
+
+### Contrato de entrada da API
+
+A API (`api/main.py`) recusa com erro 422 qualquer valor que o modelo não viu no treino: números fora das faixas do `models/modelo.json` e gêneros, categorias e tags fora das listas do `OneHotEncoder` do pipeline. Campo desconhecido também é recusado (`extra='forbid'`). A tag é obrigatória, porque jogos sem tag são quase todos `baixa` (ver limitações acima); o único campo opcional é `Achievements`, preenchido pela mediana do treino quando vem em branco.
 
 ## 7. Como rodar
 

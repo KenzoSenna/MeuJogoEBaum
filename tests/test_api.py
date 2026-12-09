@@ -46,7 +46,7 @@ def test_entrada_valida():
 
 
 def test_campo_opcional_em_branco():
-    payload = {**ENTRADA_VALIDA, 'Achievements': None, 'Tags': None}
+    payload = {**ENTRADA_VALIDA, 'Achievements': None}
     resp = client.post('/predict', json=payload)
     assert resp.status_code == 200
     dados = resp.json()
@@ -63,6 +63,19 @@ def test_fora_da_faixa():
 
 def test_categoria_desconhecida():
     payload = {**ENTRADA_VALIDA, 'Genres': 'Culinaria'}
+    resp = client.post('/predict', json=payload)
+    assert resp.status_code == 422
+
+
+def test_categoria_fora_do_treino():
+    # 'PvP' existe na Steam, mas nunca foi a categoria principal de um jogo do treino
+    payload = {**ENTRADA_VALIDA, 'Categories': 'PvP'}
+    resp = client.post('/predict', json=payload)
+    assert resp.status_code == 422
+
+
+def test_tag_em_branco_recusada():
+    payload = {**ENTRADA_VALIDA, 'Tags': None}
     resp = client.post('/predict', json=payload)
     assert resp.status_code == 422
 
